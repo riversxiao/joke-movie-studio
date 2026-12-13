@@ -1,0 +1,8 @@
+{
+  "reuse":{"mode":"licensed-recreation","approved":true,"evidence":"Synthetic fixture only; replace with independently verified reuse authorization in production."},
+  "cast":{
+    "lead":{"sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","description":"Fictional adult; ivory knit, consistent silhouette."},
+    "guest":{"sha256":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","description":"Fictional adult; red wool, consistent hair."}
+  },
+  "scene":{"sha256":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","description":"Synthetic scene: warm foyer, door camera-right."}
+}

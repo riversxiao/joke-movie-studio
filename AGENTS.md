@@ -50,3 +50,8 @@ After generating `output/EP001_how_to_teach_kids_about_taxes_9x16.mp4`:
 - `ep001_full_voice_audition.wav` (combined audition track)
 
 These can be fed directly into **MiniMax H3 `Ref2VA` (`<Audio 1>: fully_copy`)** on Colab G4 (see `docs/MASTER_PLAN.md`) if bypassing Gemini video billing.
+
+## REA remake work is separate
+
+For REA / multi-creator Shorts use [docs/rea/WORKFLOW.md](docs/rea/WORKFLOW.md).
+Do not require Gemini API billing for a REA dry run or confuse browser quota with API quota.

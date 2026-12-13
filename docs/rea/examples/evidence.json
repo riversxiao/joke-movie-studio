@@ -1,0 +1,10 @@
+{
+  "video_id":"AAAAAAAAAAA","duration_ms":9000,
+  "shots":[
+    {"start_ms":0,"end_ms":5000,"positions":{"lead":"right","guest":"left"},"action":"Lead raises one eyebrow and pauses.","camera":"medium two-shot","eyeline":"lead looks camera-left","evidence":"synthetic storyboard frames 0–4"},
+    {"start_ms":5000,"end_ms":9000,"positions":{"lead":"offscreen","guest":"left"},"action":"Silent reaction close-up.","camera":"reaction close-up","evidence":"synthetic storyboard frames 5–8"}
+  ],
+  "transcript":[
+    {"start_ms":1200,"end_ms":4300,"speaker":"lead","text":"Give me a minute to think.","zh":"让我想一下。","evidence":"synthetic cue 01"}
+  ]
+}

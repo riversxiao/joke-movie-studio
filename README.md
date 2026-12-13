@@ -82,3 +82,9 @@ See [docs/MASTER_PLAN.md](docs/MASTER_PLAN.md) for the full scaled production pl
 - **Fish Audio Drama 3** (FP8 MoE, 37 GB VRAM — directable multi-speaker comedic voice acting)
 - **MiniMax H3-Image** (up to 16 reference images for locked character & set continuity)
 - **MiniMax H3 (`Ref2VA fully_copy` + `FL2VA`)** (exact lip-sync driven by Drama 3 stems + shared `Qwen3-VL-32B` encoder)
+
+## REA reaction / scripted Shorts remakes
+
+The separate [REA workflow](docs/rea/WORKFLOW.md) turns a multi-creator
+backlog and timecoded evidence into bounded generation plans and reviewed
+bilingual cuts. It does **not** run the existing EP001 paid API script.
