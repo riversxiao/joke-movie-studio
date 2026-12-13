@@ -68,3 +68,47 @@ python -m rea_workflow.packet plan.json --provider flow > takes.json
 ```bash
 python -m unittest discover -s tests -v
 ```
+
+## 动作镜头必须用真实运动参考
+
+源镜头清单中，推拉、物体交互、舞台动作或明显的肢体反应等，只要靠时序
+才能成立，分析时就标记 `"motion_required": true`。这类镜头先切同一份
+有权处理的原始媒体（核对动作前、动作、反应三个时间点），再从这段实际
+RGB 视频生成**时间对齐的深度视频**。旁白或对白可按不同小段独立制作，
+不要用说话人立绘硬拖动作，也不能用只有动作描述的生成替代。
+
+Joke Movie Studio 只预检并准备素材；深度推理使用现有
+[aigc-mv-pipeline 的 H3 ref2va_depth 路线](https://github.com/riversxiao/aigc-mv-pipeline/blob/main/playbook/PIPELINE.md)。
+Flow 的视频素材可作独立对照，不等同于显式 depth 控制。缺原片、深度、
+能力或批准时搁置该镜头，不扣点重猜。深度推理后还须人工/视觉复核：
+遮挡、轮廓和前后景是否随原片变化，头和手的动作是否真实连贯，有无闪烁。
+预检对比 SHA-256、源区间、尺寸、帧数、帧率、时长；这些通过不等于
+运动的艺术和空间质量通过。
+
+本地清单格式（时间是完整原片时间轴上的该 take 的入出点）：
+
+```json
+{
+  "version": 1,
+  "video_id": "AAAAAAAAAAA",
+  "route": "h3_ref2va_depth",
+  "takes": [{
+    "take_id": "AAAAAAAAAAA-02",
+    "source_start_ms": 14000,
+    "source_end_ms": 17000,
+    "source_rgb": {"file": "media/action-rgb.mp4", "sha256": "<实际 SHA-256>"},
+    "depth": {"file": "media/action-depth.mp4", "sha256": "<实际 SHA-256>"},
+    "depth_model": "<实际提取模型和版本>"
+  }]
+}
+```
+
+```bash
+python -m rea_workflow.packet plan.json --take-id AAAAAAAAAAA-02 \
+  --provider h3_ref2va_depth --motion-manifest motion.json > motion-packet.json
+```
+
+将该 packet 和已有角色、空镜交给已授权且验证过的 H3 深度路线；此命令**不**
+执行深度模型、不启动 Colab、不花额度。静态/对白 take 可分别用 Flow/Gemini
+packet。普通 Flow/Gemini 不可导出已打标的动作 take，避免有深度要求的
+镜头走回仅文字路径。预检要求 Python 3.11+ 和本地 ffprobe。

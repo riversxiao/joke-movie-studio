@@ -190,6 +190,10 @@ def ingest_reference(candidate, path_or_dict):
                 clean["positions"] = {_text(k, "role"): _text(v, "position")
                                       for k, v in positions.items()}
                 clean["action"] = _text(row.get("action"), "action")
+                if "motion_required" in row:
+                    if type(row["motion_required"]) is not bool:
+                        raise ValueError("motion_required must be a boolean")
+                    clean["motion_required"] = row["motion_required"]
                 for key in ("camera", "setting", "eyeline", "audio", "framing", "reaction"):
                     if key in row:
                         clean[key] = _text(row[key], key)

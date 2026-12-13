@@ -51,6 +51,10 @@ def build_plan(reference: dict, control: dict) -> dict:
             raise ValueError("original adaptation repeats a substantial exact reference cue")
     # Prefer cuts near 10 seconds, on shot boundaries when available, never mid-line.
     shot_breaks = {s["start_ms"] for s in reference["shots"]} | {s["end_ms"] for s in reference["shots"]}
+    forced = {right["start_ms"] for left,right in zip(reference["shots"],reference["shots"][1:])
+              if (left.get("motion_required") is True) != (right.get("motion_required") is True)}
+    if any(c["start_ms"] < n < c["end_ms"] for c in dialogue for n in forced):
+        raise ValueError("an action boundary splits dialogue; separate or retime the cue before generation")
     candidates = sorted({0, duration, *shot_breaks, *range(250, duration, 250),
                          *(c[k] for c in dialogue for k in ("start_ms", "end_ms"))})
     candidates = [n for n in candidates if 0 <= n <= duration
@@ -62,7 +66,9 @@ def build_plan(reference: dict, control: dict) -> dict:
             length = right - left
             if length > 10_000:
                 break
-            if length < min(duration, 2_000) or left not in best:
+            min_take = 500 if left in forced or right in forced else 2_000
+            if (length < min(duration, min_take) or left not in best
+                    or any(left < n < right for n in forced)):
                 continue
             score, path = best[left]
             # First minimize take count, then prefer actual scene transitions, then balance lengths.
@@ -79,7 +85,7 @@ def build_plan(reference: dict, control: dict) -> dict:
         scenes = [{"start_ms": max(left, s["start_ms"]) - left,
                    "end_ms": min(right, s["end_ms"]) - left, "positions": s["positions"],
                    "action": s["action"], "evidence": s["evidence"],
-                   **{k: s[k] for k in ("framing", "eyeline", "camera", "reaction", "setting", "audio") if k in s}}
+                   **{k: s[k] for k in ("framing", "eyeline", "camera", "reaction", "setting", "audio", "motion_required") if k in s}}
                   for s in reference["shots"] if s["start_ms"] < right and s["end_ms"] > left]
         if not scenes:
             raise ValueError("missing shot evidence for a planned take")
@@ -87,6 +93,7 @@ def build_plan(reference: dict, control: dict) -> dict:
                  for c in dialogue if left <= c["start_ms"] and c["end_ms"] <= right]
         takes.append({"take_id": f"{video_id}-{i:02d}", "source_start_ms": left, "source_end_ms": right,
                       "seconds": max(3, math.ceil((right-left)/1000)), "blocking": scenes,
+                      "motion_required": any(s.get("motion_required") is True for s in scenes),
                       "dialogue": lines if approved else []})
     return {"version": 1, "video_id": video_id, "mode": mode, "ready": approved,
             "reason": None if approved else "missing verified reuse or adaptation authorization",
