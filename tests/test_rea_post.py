@@ -54,6 +54,13 @@ class PostTests(unittest.TestCase):
         self.assertIn(r"{\k28}Say {\k40}what?", ass)
         self.assertEqual(ass.count("Dialogue: "), 4)
 
+    def test_long_chinese_wraps_only_in_burn(self):
+        text = "为什么这家咖啡馆的客人越多，咖啡机就越是安静？"
+        ass, srt = post.captions([dict(zh=text, en="Why?", start_ms=0, end_ms=800)])
+        self.assertIn(r"越多，\N咖啡机", ass)
+        self.assertIn(text, srt)
+        self.assertLessEqual(max(map(len, post.wrap_zh(text).split(r"\N"))), 14)
+
     def test_hashes_do_not_grant_review(self):
         del self.data["clips"][0]["qa"]
         result = post.plan(self.save(), hashes_only=True)

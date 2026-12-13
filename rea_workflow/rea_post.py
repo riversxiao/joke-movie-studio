@@ -60,6 +60,7 @@ def validate_cues(cues, duration, silent):
                     and text == text.strip() and text.isprintable()
                     and not re.search(r"[{}<>\\]", text),
                     f"missing, unsafe or long {key} caption; split long lines")
+        require(max(map(len, cue["en"].split())) <= 20, "split long English tokens")
         if "word_starts_ms" in cue:
             starts = cue["word_starts_ms"]
             require(isinstance(starts, list) and len(starts) == len(cue["en"].split())
@@ -130,6 +131,18 @@ def stamp(ms, ass=False):
     return f"{hour:02}:{minute:02}:{sec:02},{frac:03}"
 
 
+def wrap_zh(text):
+    # Native ASS line breaking may ignore Han characters without spaces.
+    if len(text) <= 14:
+        return text
+    punctuation = "。！？，、；：…」”）"
+    def penalty(i):
+        return (text[i] in punctuation or text[i-1] in "「“（",
+                abs(2 * i - len(text)) - 6 * (text[i-1] in punctuation))
+    cut = min(range(len(text) - 14, 15), key=penalty)
+    return text[:cut].rstrip() + r"\N" + text[cut:].lstrip()
+
+
 def captions(cues):
     ass = f"""[Script Info]
 ScriptType: v4.00+
@@ -153,7 +166,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             times = [(t + 5) // 10 for t in starts] + [(b + 5) // 10]
             en = " ".join(f"{{\\k{times[j + 1] - times[j]}}}{word}"
                           for j, word in enumerate(en.split()))
-        for style, text in (("ZH", zh), ("EN", en)):
+        for style, text in (("ZH", wrap_zh(zh)), ("EN", en)):
             ass += f"Dialogue: 0,{stamp(a, True)},{stamp(b, True)},{style},,0,0,0,,{text}\n"
     return ass, "".join(srt)
 
